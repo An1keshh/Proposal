@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>💖 Will You Be My Girlfriend? 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* =====================
+   RESET & BASE
+   ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Baloo 2', cursive;
+  cursor: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =====================
+   BACKGROUND GRADIENT
+   ===================== */
+body {
+  background: linear-gradient(135deg, #ffe0f0 0%, #fff0f5 30%, #fce4ff 60%, #ffe8f0 100%);
+  background-size: 400% 400%;
+  animation: bgShift 12s ease infinite;
+}
+@keyframes bgShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* =====================
+   CANVAS LAYER
+   ===================== */
+#bgCanvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =====================
+   CUSTOM CURSOR
+   ===================== */
+#cursor {
+  position: fixed;
+  width: 20px; height: 20px;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  transition: transform 0.1s ease;
+}
+
+/* =====================
+   MUTE BUTTON
+   ===================== */
+#muteBtn {
+  position: fixed;
+  top: 16px; right: 16px;
+  z-index: 1000;
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255,182,193,0.5);
+  border-radius: 50%;
+  width: 46px; height: 46px;
+  font-size: 20px;
+  cursor: none;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 18px rgba(255,105,180,0.18);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#muteBtn:hover { transform: scale(1.12); box-shadow: 0 6px 24px rgba(255,105,180,0.32); }
+
+/* =====================
+   PAGES
+   ===================== */
+.page {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px 16px;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+  overflow: hidden;
+}
+.page.active { opacity: 1; pointer-events: all; }
+
+/* =====================
+   GLASS CARD
+   ===================== */
+.glass {
+  background: rgba(255,255,255,0.38);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255,200,220,0.55);
+  border-radius: 28px;
+  box-shadow: 0 8px 40px rgba(255,105,180,0.13), 0 2px 12px rgba(255,182,193,0.18);
+}
+
+/* =====================
+   PAGE 1 — PROPOSAL
+   ===================== */
+#page1 .card {
+  max-width: 480px;
+  width: 100%;
+  padding: 44px 36px 40px;
+  text-align: center;
+}
+.proposal-title {
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-weight: 800;
+  color: #d63384;
+  text-shadow: 0 2px 18px rgba(214,51,132,0.22);
+  line-height: 1.25;
+  margin-bottom: 10px;
+  animation: titleFloat 3s ease-in-out infinite;
+}
+@keyframes titleFloat {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+.proposal-sub {
+  font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+  color: #e07ba0;
+  margin-bottom: 36px;
+}
+.btn-row {
+  display: flex; gap: 18px; justify-content: center; align-items: center;
+  flex-wrap: nowrap; position: relative;
+}
+
+/* YES button */
+.btn-yes {
+  padding: 16px 40px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.2rem; font-weight: 800;
+  background: linear-gradient(135deg, #ff6eb4, #ff3fa4);
+  color: #fff;
+  border: none; border-radius: 50px;
+  cursor: none;
+  box-shadow: 0 4px 22px rgba(255,63,164,0.35);
+  transition: transform 0.22s cubic-bezier(.34,1.56,.64,1), box-shadow 0.22s;
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+}
+.btn-yes:hover {
+  transform: scale(1.13);
+  box-shadow: 0 8px 36px rgba(255,63,164,0.55);
+}
+.btn-yes:active { transform: scale(0.95); }
+.btn-yes.pop { animation: btnPop 0.4s ease forwards; }
+@keyframes btnPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.35); }
+  70%  { transform: scale(0.9); }
+  100% { transform: scale(1.1); }
+}
+
+/* Ripple */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+  transform: scale(0);
+  animation: rippleAnim 0.6s linear;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* NO button */
+.btn-no {
+  padding: 14px 30px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1rem; font-weight: 700;
+  background: rgba(255,255,255,0.55);
+  color: #c06080;
+  border: 2px solid rgba(255,182,193,0.7);
+  border-radius: 50px;
+  cursor: none;
+  box-shadow: 0 2px 12px rgba(255,105,180,0.1);
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s, left 0.5s cubic-bezier(.34,1.56,.64,1), top 0.5s cubic-bezier(.34,1.56,.64,1);
+  position: fixed;
+  white-space: nowrap;
+  z-index: 500;
+}
+.btn-no.wiggle { animation: wiggle 0.4s ease; }
+@keyframes wiggle {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-8deg) scale(1.08); }
+  40% { transform: rotate(8deg) scale(1.05); }
+  60% { transform: rotate(-5deg) scale(1.06); }
+  80% { transform: rotate(5deg) scale(1.04); }
+}
+
+/* =====================
+   PAGE CELEBRATION
+   ===================== */
+#pageCelebration .celebrate-text {
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 800;
+  color: #d63384;
+  text-align: center;
+  text-shadow: 0 4px 30px rgba(214,51,132,0.35);
+  animation: celebBounce 0.6s ease infinite alternate;
+}
+@keyframes celebBounce {
+  from { transform: scale(1) translateY(0); }
+  to   { transform: scale(1.08) translateY(-10px); }
+}
+
+/* =====================
+   PAGE 2 — DATE
+   ===================== */
+#page2 .happy-text {
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  font-weight: 800;
+  color: #d63384;
+  text-align: center;
+  text-shadow: 0 2px 18px rgba(214,51,132,0.2);
+  margin-bottom: 10px;
+  animation: titleFloat 3s ease-in-out infinite;
+}
+#page2 .date-question {
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  color: #e07ba0;
+  text-align: center;
+  margin-bottom: 30px;
+}
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  max-width: 480px;
+  width: 100%;
+}
+.date-card {
+  background: rgba(255,255,255,0.38);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255,200,220,0.55);
+  border-radius: 22px;
+  padding: 26px 16px;
+  text-align: center;
+  cursor: none;
+  transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), box-shadow 0.28s;
+  box-shadow: 0 4px 20px rgba(255,105,180,0.1);
+}
+.date-card:hover {
+  transform: scale(1.09) translateY(-4px);
+  box-shadow: 0 12px 40px rgba(255,63,164,0.28);
+}
+.date-card .card-emoji { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+.date-card .card-label {
+  font-size: 1rem; font-weight: 700;
+  color: #d63384;
+}
+
+/* =====================
+   PAGE 3 — IT'S A DATE
+   ===================== */
+#page3 .date-title {
+  font-size: clamp(1.8rem, 6vw, 3.2rem);
+  font-weight: 800;
+  color: #d63384;
+  text-align: center;
+  text-shadow: 0 4px 30px rgba(214,51,132,0.3);
+  animation: titleFloat 3s ease-in-out infinite;
+  margin-bottom: 12px;
+}
+#page3 .date-sub {
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  color: #e07ba0;
+  text-align: center;
+  margin-bottom: 24px;
+}
+#page3 .emoji-row {
+  font-size: clamp(2rem, 6vw, 3rem);
+  text-align: center;
+  animation: celebBounce 0.8s ease infinite alternate;
+  margin-bottom: 30px;
+}
+#page3 .forever {
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  font-weight: 700;
+  color: #c06080;
+  text-align: center;
+  opacity: 0.85;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Background canvas -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- Custom cursor -->
+<div id="cursor">❤️</div>
+
+<!-- Mute button -->
+<button id="muteBtn" aria-label="Toggle music">🎵</button>
+
+<!-- ========================
+     PAGE 1 — PROPOSAL
+     ======================== -->
+<div class="page active" id="page1">
+  <div class="glass card">
+    <div class="proposal-title">🥺 Will You Be My Girlfriend? 💖</div>
+    <div class="proposal-sub">I've been wanting to ask you this for a while… 🌸</div>
+    <div class="btn-row">
+      <button class="btn-yes" id="btnYes">YES 💕</button>
+      <!-- NO button is fixed-position, placed separately -->
+    </div>
+  </div>
+</div>
+
+<!-- NO button (fixed, always on screen) -->
+<button class="btn-no" id="btnNo">No 😢</button>
+
+<!-- ========================
+     CELEBRATION PAGE
+     ======================== -->
+<div class="page" id="pageCelebration">
+  <div class="celebrate-text">YAYYYY!! 🥳💖🎉</div>
+</div>
+
+<!-- ========================
+     PAGE 2 — DATE
+     ======================== -->
+<div class="page" id="page2">
+  <div class="happy-text">Yeee!! I'm so happy!! 🥹💖🧸🐼🌸💕</div>
+  <div class="date-question">Would you want to go out on a date with me? 🥺❤️</div>
+  <div class="date-grid">
+    <div class="date-card" data-place="Beach">
+      <span class="card-emoji">🏖️</span>
+      <span class="card-label">Beach</span>
+    </div>
+    <div class="date-card" data-place="Museum">
+      <span class="card-emoji">🏛️</span>
+      <span class="card-label">Museum</span>
+    </div>
+    <div class="date-card" data-place="Cinema">
+      <span class="card-emoji">🎬</span>
+      <span class="card-label">Cinema</span>
+    </div>
+    <div class="date-card" data-place="Any Other Spot">
+      <span class="card-emoji">📍</span>
+      <span class="card-label">Any Other Spot</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========================
+     PAGE 3 — IT'S A DATE
+     ======================== -->
+<div class="page" id="page3">
+  <div class="date-title">Yay!! It's a date!! 💕</div>
+  <div class="date-sub">I can't wait to spend time with you ❤️🥹</div>
+  <div class="emoji-row">❤️ 🐼 🧸 ✨ 🎊</div>
+  <div class="forever">Forever starts here ❤️</div>
+</div>
+
+<script>
+/* ==============================================
+   ROMANTIC PROPOSAL WEBSITE — MAIN SCRIPT
+   ============================================== */
+
+/* ——— Helpers ——— */
+const $ = id => document.getElementById(id);
+const rand = (a,b) => Math.random()*(b-a)+a;
+const randInt = (a,b) => Math.floor(rand(a,b+1));
+const clamp = (v,lo,hi) => Math.min(Math.max(v,lo),hi);
+
+/* ——— Page management ——— */
+const pages = ['page1','pageCelebration','page2','page3'];
+let currentPage = 'page1';
+function showPage(id, delay=0) {
+  setTimeout(()=>{
+    pages.forEach(p => {
+      const el = $(p);
+      el.classList.remove('active');
+    });
+    const target = $(id);
+    target.classList.add('active');
+    currentPage = id;
+    if(id === 'page1') $('btnNo').style.display='flex';
+    else $('btnNo').style.display='none';
+  }, delay);
+}
+
+/* ——— NO button logic ——— */
+const noTexts = ['No 😢','Are you sure? 🥺','Really? 😭','Nope 😝',"You can't catch me 😂",'Still no? 🥹','Try again ❤️'];
+const btnNo = $('btnNo');
+let noEscaping = false;
+
+function initNoButton() {
+  // Place it initially bottom-right of page
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const bw = 160, bh = 52;
+  btnNo.style.left = clamp(vw - bw - 30, 10, vw-bw-10) + 'px';
+  btnNo.style.top  = clamp(vh - bh - 80, 10, vh-bh-10) + 'px';
+}
+
+function escapeNoButton() {
+  if(noEscaping) return;
+  noEscaping = true;
+  // Pick a random safe position
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const bw = btnNo.offsetWidth || 160;
+  const bh = btnNo.offsetHeight || 52;
+  const margin = 12;
+  let nx, ny, attempts = 0;
+  // avoid current position
+  const cx = parseFloat(btnNo.style.left)||0;
+  const cy = parseFloat(btnNo.style.top)||0;
+  do {
+    nx = rand(margin, vw - bw - margin);
+    ny = rand(margin, vh - bh - margin);
+    attempts++;
+  } while(Math.abs(nx-cx)<100 && Math.abs(ny-cy)<100 && attempts<20);
+
+  btnNo.style.transition = 'left 0.5s cubic-bezier(.34,1.56,.64,1), top 0.5s cubic-bezier(.34,1.56,.64,1)';
+  btnNo.style.left = nx + 'px';
+  btnNo.style.top  = ny + 'px';
+
+  // Change text
+  btnNo.textContent = noTexts[randInt(0, noTexts.length-1)];
+
+  // Wiggle
+  btnNo.classList.remove('wiggle');
+  void btnNo.offsetWidth;
+  btnNo.classList.add('wiggle');
+
+  // Sparkle near button
+  spawnBurst(nx + bw/2, ny + bh/2, 5, 'sparkle');
+
+  setTimeout(()=>{ noEscaping = false; }, 550);
+}
+
+// Mouse proximity
+document.addEventListener('mousemove', e=>{
+  if(currentPage !== 'page1') return;
+  const bRect = btnNo.getBoundingClientRect();
+  const cx = bRect.left + bRect.width/2;
+  const cy = bRect.top + bRect.height/2;
+  const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+  if(dist < 90) escapeNoButton();
+});
+
+// Touch proximity
+document.addEventListener('touchmove', e=>{
+  if(currentPage !== 'page1') return;
+  const t = e.touches[0];
+  const bRect = btnNo.getBoundingClientRect();
+  const cx = bRect.left + bRect.width/2;
+  const cy = bRect.top + bRect.height/2;
+  const dist = Math.hypot(t.clientX - cx, t.clientY - cy);
+  if(dist < 90) escapeNoButton();
+}, {passive:true});
+
+btnNo.addEventListener('click', e=>{ e.preventDefault(); escapeNoButton(); });
+btnNo.addEventListener('touchstart', e=>{ e.preventDefault(); escapeNoButton(); }, {passive:false});
+btnNo.addEventListener('mouseenter', ()=>{ escapeNoButton(); });
+
+window.addEventListener('resize', initNoButton);
+
+/* ——— YES button ——— */
+$('btnYes').addEventListener('click', function(e){
+  // Ripple
+  const rect = this.getBoundingClientRect();
+  const rip = document.createElement('span');
+  rip.className = 'ripple';
+  const size = Math.max(rect.width, rect.height);
+  rip.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  this.appendChild(rip);
+  setTimeout(()=>rip.remove(), 700);
+
+  // Pop animation
+  this.classList.add('pop');
+
+  // Heart burst from button
+  spawnBurst(e.clientX, e.clientY, 18, 'heart');
+
+  // Show celebration
+  setTimeout(()=>{
+    showPage('pageCelebration');
+    startCelebration();
+  }, 300);
+});
+
+/* ——— Date cards ——— */
+document.querySelectorAll('.date-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    spawnBurst(window.innerWidth/2, window.innerHeight/2, 20, 'heart');
+    startConfetti();
+    setTimeout(()=> showPage('page3'), 200);
+  });
+  card.addEventListener('touchstart', ()=>{}, {passive:true});
+});
+
+/* ——— Celebration ——— */
+function startCelebration() {
+  startConfetti();
+  spawnBurst(window.innerWidth/2, window.innerHeight/2, 30, 'heart');
+  // After ~2.2s fade to page2
+  setTimeout(()=>{
+    showPage('page2');
+    stopConfetti();
+  }, 2400);
+}
+
+/* ——— Custom cursor ——— */
+const cursor = $('cursor');
+let mouseX=window.innerWidth/2, mouseY=window.innerHeight/2;
+document.addEventListener('mousemove', e=>{
+  mouseX=e.clientX; mouseY=e.clientY;
+  cursor.style.left = mouseX+'px';
+  cursor.style.top  = mouseY+'px';
+});
+// Hide on mobile
+if('ontouchstart' in window) cursor.style.display='none';
+
+/* ——— Cursor trail ——— */
+const trailHearts = [];
+const TRAIL_MAX = 12;
+function spawnTrailHeart() {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;pointer-events:none;z-index:9990;font-size:${rand(10,18)}px;left:${mouseX}px;top:${mouseY}px;transform:translate(-50%,-50%);opacity:0.85;transition:all 0.8s ease;`;
+  t.textContent = '❤️';
+  document.body.appendChild(t);
+  trailHearts.push(t);
+  if(trailHearts.length > TRAIL_MAX) {
+    const old = trailHearts.shift();
+    old.remove();
+  }
+  requestAnimationFrame(()=>{
+    t.style.transform = `translate(-50%,-100%) scale(0.3)`;
+    t.style.opacity = '0';
+    t.style.top = (mouseY - rand(30,70))+'px';
+  });
+  setTimeout(()=> t.remove(), 900);
+}
+let lastTrail=0;
+document.addEventListener('mousemove', ()=>{
+  const now=Date.now();
+  if(now-lastTrail>70){ spawnTrailHeart(); lastTrail=now; }
+});
+
+/* ——— Touch ripple ——— */
+document.addEventListener('touchstart', e=>{
+  Array.from(e.changedTouches).forEach(t=>{
+    spawnTouchRipple(t.clientX, t.clientY);
+  });
+}, {passive:true});
+function spawnTouchRipple(x,y) {
+  const r = document.createElement('div');
+  r.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:40px;height:40px;border-radius:50%;background:rgba(255,105,180,0.3);transform:translate(-50%,-50%) scale(0);pointer-events:none;z-index:9980;transition:transform 0.5s ease, opacity 0.5s ease;`;
+  document.body.appendChild(r);
+  const heart = document.createElement('div');
+  heart.textContent='❤️';
+  heart.style.cssText=`position:fixed;left:${x}px;top:${y}px;font-size:22px;transform:translate(-50%,-50%);pointer-events:none;z-index:9981;transition:all 0.6s ease;opacity:1;`;
+  document.body.appendChild(heart);
+  requestAnimationFrame(()=>{
+    r.style.transform='translate(-50%,-50%) scale(2.5)';
+    r.style.opacity='0';
+    heart.style.transform='translate(-50%,-130%) scale(0.5)';
+    heart.style.opacity='0';
+  });
+  setTimeout(()=>{ r.remove(); heart.remove(); }, 650);
+}
+
+/* ——— Burst particles ——— */
+function spawnBurst(x, y, count, type='heart') {
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    const angle = rand(0, Math.PI*2);
+    const speed = rand(60,160);
+    const size  = rand(14,26);
+    const emoji = type==='heart' ? (Math.random()<0.7?'❤️':'💕') : '✨';
+    el.style.cssText = `
+      position:fixed;left:${x}px;top:${y}px;
+      font-size:${size}px;pointer-events:none;z-index:9995;
+      transform:translate(-50%,-50%);opacity:1;
+      transition:all ${rand(0.5,1.1)}s cubic-bezier(.17,.67,.38,.99);
+    `;
+    el.textContent = emoji;
+    document.body.appendChild(el);
+    const tx = x + Math.cos(angle)*speed;
+    const ty = y + Math.sin(angle)*speed;
+    requestAnimationFrame(()=>{
+      el.style.left = tx+'px';
+      el.style.top  = (ty - rand(20,80))+'px';
+      el.style.opacity = '0';
+      el.style.transform = `translate(-50%,-50%) scale(0.2)`;
+    });
+    setTimeout(()=>el.remove(), 1200);
+  }
+}
+
+/* ——— Confetti ——— */
+const confettiColors = ['#ff6eb4','#ff3fa4','#ffb3d9','#ffd6ea','#fff0f5','#c084fc','#f9a8d4','#fb7185'];
+let confettiActive = false;
+let confettiParticles = [];
+let confettiRaf;
+
+function startConfetti() {
+  confettiActive = true;
+  for(let i=0;i<80;i++) spawnConfettiParticle(true);
+  animateConfetti();
+}
+function stopConfetti() {
+  confettiActive = false;
+  setTimeout(()=>{
+    confettiParticles.forEach(p=>p.el.remove());
+    confettiParticles=[];
+    cancelAnimationFrame(confettiRaf);
+  }, 2000);
+}
+function spawnConfettiParticle(fromTop=false) {
+  const el = document.createElement('div');
+  const size = rand(7,14);
+  const color = confettiColors[randInt(0,confettiColors.length-1)];
+  const isHeart = Math.random() < 0.35;
+  el.style.cssText=`position:fixed;pointer-events:none;z-index:9900;border-radius:${isHeart?'50%':'3px'};width:${size}px;height:${size}px;background:${color};opacity:${rand(0.7,1)};`;
+  if(isHeart){ el.style.background='none'; el.style.fontSize=size+8+'px'; el.textContent='❤️'; }
+  document.body.appendChild(el);
+  const p = {
+    el, x: rand(0,window.innerWidth),
+    y: fromTop ? rand(-50,0) : rand(-200,-20),
+    vx: rand(-1.5,1.5), vy: rand(1.5,4),
+    rot: rand(0,360), rotV: rand(-3,3),
+    opacity: rand(0.7,1)
+  };
+  confettiParticles.push(p);
+}
+function animateConfetti() {
+  confettiRaf = requestAnimationFrame(animateConfetti);
+  for(let i=confettiParticles.length-1;i>=0;i--){
+    const p = confettiParticles[i];
+    p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+    p.el.style.left = p.x+'px';
+    p.el.style.top  = p.y+'px';
+    p.el.style.transform = `rotate(${p.rot}deg)`;
+    if(p.y > window.innerHeight+40){
+      if(confettiActive){ p.x=rand(0,window.innerWidth); p.y=-20; }
+      else { p.el.remove(); confettiParticles.splice(i,1); }
+    }
+  }
+}
+
+/* ——— Background Canvas Animations ——— */
+const canvas = $('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize',()=>{
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+  initNoButton();
+});
+
+/* Floating elements */
+const floaters = [];
+const FLOAT_COUNT = 55;
+const floatEmojis = ['❤️','🌸','✨','💕','🌺','💖','🌷','⭐','💗','🌸'];
+// Special decorations — panda & teddy
+const decoEmojis = ['🐼','🧸'];
+const decoItems = [];
+for(let i=0;i<3;i++){
+  decoItems.push({
+    emoji: decoEmojis[i%2],
+    x: rand(50,W-50), y: rand(50,H-50),
+    vx: rand(-0.18,0.18), vy: rand(-0.18,0.18),
+    size: rand(30,50), opacity: rand(0.15,0.28),
+    rot: rand(-20,20), rotV: rand(-0.2,0.2)
+  });
+}
+
+function initFloaters() {
+  floaters.length = 0;
+  for(let i=0;i<FLOAT_COUNT;i++){
+    floaters.push({
+      emoji: floatEmojis[randInt(0,floatEmojis.length-1)],
+      x: rand(0,W), y: rand(0,H),
+      vx: rand(-0.3,0.3), vy: rand(-0.55,-0.12),
+      size: rand(12,28),
+      opacity: rand(0.18,0.55),
+      wobble: rand(0,Math.PI*2), wobbleSpeed: rand(0.01,0.03)
+    });
+  }
+}
+initFloaters();
+
+/* Glowing particles */
+const glowParticles = [];
+for(let i=0;i<35;i++){
+  glowParticles.push({
+    x:rand(0,W), y:rand(0,H),
+    r:rand(3,9), vx:rand(-0.2,0.2), vy:rand(-0.2,0.2),
+    hue:rand(320,360), opacity:rand(0.08,0.25),
+    pulse:rand(0,Math.PI*2), pulseSpeed:rand(0.02,0.05)
+  });
+}
+
+/* Draw heart shape on canvas */
+function drawHeart(cx, cy, size, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = `hsl(${rand(330,355)},100%,70%)`;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + size*0.25);
+  ctx.bezierCurveTo(cx, cy, cx-size*0.5, cy, cx-size*0.5, cy-size*0.25);
+  ctx.bezierCurveTo(cx-size*0.5, cy-size*0.6, cx, cy-size*0.6, cx, cy-size*0.25);
+  ctx.bezierCurveTo(cx, cy-size*0.6, cx+size*0.5, cy-size*0.6, cx+size*0.5, cy-size*0.25);
+  ctx.bezierCurveTo(cx+size*0.5, cy, cx, cy, cx, cy+size*0.25);
+  ctx.fill();
+  ctx.restore();
+}
+
+let frame = 0;
+function animateBg() {
+  requestAnimationFrame(animateBg);
+  ctx.clearRect(0,0,W,H);
+  frame++;
+
+  /* Glow particles */
+  glowParticles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.pulse+=p.pulseSpeed;
+    if(p.x<0||p.x>W) p.vx*=-1;
+    if(p.y<0||p.y>H) p.vy*=-1;
+    const alpha = p.opacity*(0.7+0.3*Math.sin(p.pulse));
+    const grad = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);
+    grad.addColorStop(0,`hsla(${p.hue},100%,80%,${alpha})`);
+    grad.addColorStop(1,'transparent');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*3,0,Math.PI*2); ctx.fill();
+  });
+
+  /* Floating emojis */
+  floaters.forEach(f=>{
+    f.wobble += f.wobbleSpeed;
+    f.x += f.vx + Math.sin(f.wobble)*0.3;
+    f.y += f.vy;
+    if(f.y < -f.size*2){ f.y = H+f.size; f.x=rand(0,W); }
+    if(f.x < -50) f.x=W+50;
+    if(f.x > W+50) f.x=-50;
+    ctx.save();
+    ctx.globalAlpha = f.opacity;
+    ctx.font = `${f.size}px serif`;
+    ctx.fillText(f.emoji, f.x, f.y);
+    ctx.restore();
+  });
+
+  /* Deco items (panda, teddy) */
+  decoItems.forEach(d=>{
+    d.x+=d.vx; d.y+=d.vy; d.rot+=d.rotV;
+    if(d.x<30||d.x>W-30) d.vx*=-1;
+    if(d.y<30||d.y>H-30) d.vy*=-1;
+    ctx.save();
+    ctx.globalAlpha = d.opacity;
+    ctx.translate(d.x,d.y);
+    ctx.rotate(d.rot*Math.PI/180);
+    ctx.font=`${d.size}px serif`;
+    ctx.fillText(d.emoji,-d.size/2,d.size/2);
+    ctx.restore();
+  });
+
+  /* Canvas hearts (subtle) */
+  if(frame%90===0){
+    drawHeart(rand(0,W), rand(0,H), rand(8,18), rand(0.06,0.15));
+  }
+}
+animateBg();
+
+/* ——— Music ——— */
+let audioCtx = null, musicPlaying = false;
+const muteBtn = $('muteBtn');
+muteBtn.addEventListener('click', toggleMusic);
+
+function createRomanticTone() {
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  // Simple romantic melody using oscillators
+  function playNote(freq, startTime, duration, gain=0.04) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(gain, startTime+0.05);
+    g.gain.linearRampToValueAtTime(gain*0.6, startTime+duration*0.7);
+    g.gain.linearRampToValueAtTime(0, startTime+duration);
+    osc.start(startTime); osc.stop(startTime+duration+0.1);
+  }
+  // A simple looping lullaby-ish melody
+  const notes = [261.6,293.7,329.6,349.2,392,349.2,329.6,293.7,261.6,246.9,261.6,293.7,329.6,392,440,392,349.2,329.6,293.7,261.6];
+  const noteDur = 0.55;
+  let t = audioCtx.currentTime+0.1;
+  notes.forEach(freq=>{
+    playNote(freq, t, noteDur);
+    playNote(freq*0.5, t, noteDur, 0.025); // bass harmony
+    t += noteDur * 0.92;
+  });
+  // Schedule repeat
+  musicTimeout = setTimeout(()=>{ if(musicPlaying) createRomanticTone(); }, notes.length * noteDur * 0.92 * 1000);
+}
+
+let musicTimeout;
+function toggleMusic() {
+  if(!musicPlaying){
+    musicPlaying = true;
+    muteBtn.textContent = '🎵';
+    muteBtn.title = 'Mute music';
+    createRomanticTone();
+  } else {
+    musicPlaying = false;
+    muteBtn.textContent = '🔇';
+    muteBtn.title = 'Play music';
+    clearTimeout(musicTimeout);
+    if(audioCtx){ audioCtx.close(); audioCtx=null; }
+  }
+}
+
+/* ——— Init ——— */
+initNoButton();
+</script>
+</body>
+</html>
